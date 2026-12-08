@@ -9,6 +9,7 @@ const MWIII_MIGRATION='the-gaming-archive-migration-mwiii-20260911';
 const MWIII_COMPLETION_MIGRATION='the-gaming-archive-migration-mwiii-complete-20260912';
 const MW4_MIGRATION='the-gaming-archive-migration-mw4-20261024';
 const MW4_COMPLETION_MIGRATION='the-gaming-archive-migration-mw4-complete-20261025';
+const GTAVI_MIGRATION='the-gaming-archive-migration-gtavi-20261119';
 function ensureLegacyStatusControl(){
  if(document.getElementById('gameStatusFilter'))return;
  const select=document.createElement('select');
@@ -163,6 +164,22 @@ function migrateModernWarfare4Completion(){
   localStorage.setItem(MW4_COMPLETION_MIGRATION,'1');
  }catch{}
 }
+function migrateGrandTheftAutoVI(){
+ try{
+  if(localStorage.getItem(GTAVI_MIGRATION))return;
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+   const state=JSON.parse(raw);
+   if(!Array.isArray(state.games))state.games=[];
+   state.games.forEach(g=>{g.currentlyPlaying=false});
+   let game=state.games.find(g=>g.id==='ga-gtavi'||g.title==='Grand Theft Auto VI');
+   const update={id:'ga-gtavi',title:'Grand Theft Auto VI',series:'Grand Theft Auto',platform:'PlayStation 5',family:'PlayStation',format:'Disc',status:'Incomplete',startedDate:'2026-11-19',completedDate:'',currentlyPlaying:true,notes:'Started on PlayStation 5 on 19/11/2026.',cover:'./assets/covers/gta-vi.jpeg'};
+   if(game)Object.assign(game,update);else state.games.push(update);
+   localStorage.setItem(KEY,JSON.stringify(state));
+  }
+  localStorage.setItem(GTAVI_MIGRATION,'1');
+ }catch{}
+}
 ensureLegacyStatusControl();
 migrateColdWarCompletion();
 migrateSirensRestTitle();
@@ -172,4 +189,5 @@ migrateModernWarfareIII();
 migrateModernWarfareIIICompletion();
 migrateModernWarfare4();
 migrateModernWarfare4Completion();
+migrateGrandTheftAutoVI();
 })();
