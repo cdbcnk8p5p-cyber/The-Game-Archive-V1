@@ -12,6 +12,7 @@ const MW4_COMPLETION_MIGRATION='the-gaming-archive-migration-mw4-complete-202610
 const GTAVI_MIGRATION='the-gaming-archive-migration-gtavi-20261119';
 const GTAVI_FORMAT_MIGRATION='the-gaming-archive-migration-gtavi-format-20261208';
 const GTAVI_COMPLETION_MIGRATION='the-gaming-archive-migration-gtavi-beaten-20261213';
+const GTAVI_XBOX_MIGRATION='the-gaming-archive-migration-gtavi-xbox-20261225';
 function ensureLegacyStatusControl(){
  if(document.getElementById('gameStatusFilter'))return;
  const select=document.createElement('select');
@@ -173,7 +174,7 @@ function migrateGrandTheftAutoVI(){
   if(raw){
    const state=JSON.parse(raw);
    if(!Array.isArray(state.games))state.games=[];
-   const game=state.games.find(g=>g.id==='ga-gtavi'||g.title==='Grand Theft Auto VI');
+   const game=state.games.find(g=>g.id==='ga-gtavi'||(g.title==='Grand Theft Auto VI'&&g.platform==='PlayStation 5'));
    const update={id:'ga-gtavi',title:'Grand Theft Auto VI',series:'Grand Theft Auto',platform:'PlayStation 5',family:'PlayStation',format:'Digital',status:'Incomplete',startedDate:'2026-11-19',completedDate:'',currentlyPlaying:true,notes:'Started on PlayStation 5 on 19/11/2026.',cover:'./assets/covers/gta-vi.jpeg'};
    if(!game){
     state.games.push(update);
@@ -189,7 +190,7 @@ function migrateGrandTheftAutoVIFormat(){
   const raw=localStorage.getItem(KEY);
   if(raw){
    const state=JSON.parse(raw);
-   const game=Array.isArray(state.games)?state.games.find(g=>g.id==='ga-gtavi'||g.title==='Grand Theft Auto VI'):null;
+   const game=Array.isArray(state.games)?state.games.find(g=>g.id==='ga-gtavi'||(g.title==='Grand Theft Auto VI'&&g.platform==='PlayStation 5')):null;
    if(game){
     game.format='Digital';
     localStorage.setItem(KEY,JSON.stringify(state));
@@ -204,7 +205,7 @@ function migrateGrandTheftAutoVICompletion(){
   const raw=localStorage.getItem(KEY);
   if(raw){
    const state=JSON.parse(raw);
-   const game=Array.isArray(state.games)?state.games.find(g=>g.id==='ga-gtavi'||g.title==='Grand Theft Auto VI'):null;
+   const game=Array.isArray(state.games)?state.games.find(g=>g.id==='ga-gtavi'||(g.title==='Grand Theft Auto VI'&&g.platform==='PlayStation 5')):null;
    if(game){
     if(game.status!=='Completed'){
      game.status='Beaten';
@@ -215,6 +216,28 @@ function migrateGrandTheftAutoVICompletion(){
    }
   }
   localStorage.setItem(GTAVI_COMPLETION_MIGRATION,'1');
+ }catch{}
+}
+function migrateGrandTheftAutoVIXbox(){
+ try{
+  if(localStorage.getItem(GTAVI_XBOX_MIGRATION))return;
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+   const state=JSON.parse(raw);
+   if(!Array.isArray(state.games))state.games=[];
+   const update={id:'ga-gtavi-xbox', title:'Grand Theft Auto VI', series:'Grand Theft Auto', platform:'Xbox Series X/S', family:'Xbox', format:'Digital', status:'Incomplete', startedDate:'2026-12-25', completedDate:'', currentlyPlaying:true, notes:'Started on Xbox Series X on Christmas Day (25/12/2026). Boxed digital download code.', cover:'./assets/covers/gta-vi-xbox.jpeg'};
+   const existing=state.games.find(g=>g.id===update.id||(g.title===update.title&&(g.family==='Xbox'||/^Xbox Series X/i.test(g.platform||''))));
+   if(existing){
+    const finished=existing.status==='Beaten'||existing.status==='Completed';
+    Object.assign(existing,{id:update.id,platform:update.platform,family:update.family,format:update.format,startedDate:update.startedDate,cover:update.cover});
+    if(!finished)Object.assign(existing,{status:update.status,currentlyPlaying:true});
+    if(!existing.notes)existing.notes=update.notes;
+   }else{
+    state.games.push(update);
+   }
+   localStorage.setItem(KEY,JSON.stringify(state));
+  }
+  localStorage.setItem(GTAVI_XBOX_MIGRATION,'1');
  }catch{}
 }
 ensureLegacyStatusControl();
@@ -229,4 +252,5 @@ migrateModernWarfare4Completion();
 migrateGrandTheftAutoVI();
 migrateGrandTheftAutoVIFormat();
 migrateGrandTheftAutoVICompletion();
+migrateGrandTheftAutoVIXbox();
 })();
