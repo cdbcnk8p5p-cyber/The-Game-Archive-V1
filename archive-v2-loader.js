@@ -13,6 +13,7 @@ const GTAVI_MIGRATION='the-gaming-archive-migration-gtavi-20261119';
 const GTAVI_FORMAT_MIGRATION='the-gaming-archive-migration-gtavi-format-20261208';
 const GTAVI_COMPLETION_MIGRATION='the-gaming-archive-migration-gtavi-beaten-20261213';
 const GTAVI_XBOX_MIGRATION='the-gaming-archive-migration-gtavi-xbox-20261225';
+const GTAVI_XBOX_FORMAT_MIGRATION='the-gaming-archive-migration-gtavi-xbox-format-20261227';
 function ensureLegacyStatusControl(){
  if(document.getElementById('gameStatusFilter'))return;
  const select=document.createElement('select');
@@ -225,7 +226,7 @@ function migrateGrandTheftAutoVIXbox(){
   if(raw){
    const state=JSON.parse(raw);
    if(!Array.isArray(state.games))state.games=[];
-   const update={id:'ga-gtavi-xbox', title:'Grand Theft Auto VI', series:'Grand Theft Auto', platform:'Xbox Series X/S', family:'Xbox', format:'Digital', status:'Incomplete', startedDate:'2026-12-25', completedDate:'', currentlyPlaying:true, notes:'Started on Xbox Series X on Christmas Day (25/12/2026). Boxed digital download code.', cover:'./assets/covers/gta-vi-xbox.jpeg'};
+   const update={id:'ga-gtavi-xbox', title:'Grand Theft Auto VI', series:'Grand Theft Auto', platform:'Xbox Series X/S', family:'Xbox', format:'Code in a Box', status:'Incomplete', startedDate:'2026-12-25', completedDate:'', currentlyPlaying:true, notes:'Started on Xbox Series X on Christmas Day (25/12/2026). Boxed digital download code.', cover:'./assets/covers/gta-vi-xbox.jpeg'};
    const existing=state.games.find(g=>g.id===update.id||(g.title===update.title&&(g.family==='Xbox'||/^Xbox Series X/i.test(g.platform||''))));
    if(existing){
     const finished=existing.status==='Beaten'||existing.status==='Completed';
@@ -238,6 +239,21 @@ function migrateGrandTheftAutoVIXbox(){
    localStorage.setItem(KEY,JSON.stringify(state));
   }
   localStorage.setItem(GTAVI_XBOX_MIGRATION,'1');
+ }catch{}
+}
+function migrateGrandTheftAutoVIXboxFormat(){
+ try{
+  if(localStorage.getItem(GTAVI_XBOX_FORMAT_MIGRATION))return;
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+   const state=JSON.parse(raw);
+   const game=Array.isArray(state.games)?state.games.find(g=>g.id==='ga-gtavi-xbox'||(g.title==='Grand Theft Auto VI'&&(g.family==='Xbox'||/^Xbox Series X/i.test(g.platform||'')))):null;
+   if(game){
+    game.format='Code in a Box';
+    localStorage.setItem(KEY,JSON.stringify(state));
+   }
+  }
+  localStorage.setItem(GTAVI_XBOX_FORMAT_MIGRATION,'1');
  }catch{}
 }
 ensureLegacyStatusControl();
@@ -253,4 +269,5 @@ migrateGrandTheftAutoVI();
 migrateGrandTheftAutoVIFormat();
 migrateGrandTheftAutoVICompletion();
 migrateGrandTheftAutoVIXbox();
+migrateGrandTheftAutoVIXboxFormat();
 })();
